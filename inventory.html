@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inventory Manager</title>
+  </head>
+  <body>
+    <h1>Inventory Manager</h1>
+
+    <h2>Inventory Statistics</h2>
+
+    <button id="loadStatsBtn">Load Statistics</button>
+
+    <p>Total Products: <span id="totalProducts">0</span></p>
+    <p>Total Stock: <span id="totalStock">0</span></p>
+    <p>Total Value: $<span id="totalValue">0.00</span></p>
+
+    <h2>Products</h2>
+
+    <label for="searchInput">Search products:</label>
+    <input type="text" id="searchInput" placeholder="Search by name..." />
+
+    <button id="loadProductsBtn">Load Products</button>
+    <p id="loadingMessage" hidden>Loading products...</p>
+
+    <ul id="inventoryList"></ul>
+
+    <label for="categoryFilter">Category:</label>
+    <select id="categoryFilter">
+      <option value="all">All categories</option>
+      <option value="Computers">Computers</option>
+      <option value="Accessories">Accessories</option>
+      <option value="Other">Other</option>
+    </select>
+
+    <h2>Add Product</h2>
+
+    <form id="addProductForm">
+      <input id="productName" type="text" placeholder="Product name" required />
+
+      <input
+        id="productPrice"
+        type="number"
+        step="0.01"
+        min="0.01"
+        placeholder="Price"
+        required
+      />
+
+      <input
+        id="productStock"
+        type="number"
+        step="1"
+        min="0"
+        placeholder="Stock"
+        required
+      />
+
+      <button type="submit">Add Product</button>
+    </form>
+
+    <p id="message"></p>
+
+    <script src="inventory.js"></script>
+  </body>
+</html>
