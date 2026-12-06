@@ -1,8 +1,9 @@
 import express from "express";
-import { pool } from "./db.js";
 import cors from "cors";
+import { pool } from "./db.js";
 
 const app = express();
+const PORT = Number(process.env.PORT) || 4001;
 
 app.use(express.json());
 
@@ -12,45 +13,41 @@ app.use(
   }),
 );
 
-// GET — отримати всі товари з PostgreSQL
+// Retrieve all products
 app.get("/products", async (req, res) => {
   try {
     const result = await pool.query("SELECT * FROM products ORDER BY id");
 
     res.json(result.rows);
   } catch (error) {
-    console.error(error);
+    console.error("Failed to fetch products:", error);
     res.status(500).json({ error: "Database error" });
   }
 });
 
-// POST — додати новий товар до PostgreSQL
+// Create a new product
 app.post("/products", async (req, res) => {
   try {
     const { name, price, stock } = req.body ?? {};
 
-    // Перевірка назви
     if (typeof name !== "string" || name.trim() === "") {
       return res.status(400).json({
         error: "Invalid product name",
       });
     }
 
-    // Перевірка ціни
     if (typeof price !== "number" || !Number.isFinite(price) || price <= 0) {
       return res.status(400).json({
         error: "Invalid product price",
       });
     }
 
-    // Перевірка кількості
     if (!Number.isInteger(stock) || stock < 0) {
       return res.status(400).json({
         error: "Invalid product stock",
       });
     }
 
-    // Додавання товару до PostgreSQL
     const result = await pool.query(
       `INSERT INTO products (name, price, stock)
        VALUES ($1, $2, $3)
@@ -58,27 +55,29 @@ app.post("/products", async (req, res) => {
       [name.trim(), price, stock],
     );
 
-    // Повертаємо створений товар
     res.status(201).json(result.rows[0]);
   } catch (error) {
-    console.error(error);
-    res.status(500).json({
-      error: "Database error",
-    });
+    console.error("Failed to create product:", error);
+    res.status(500).json({ error: "Database error" });
   }
 });
 
+// Update product stock
 app.patch("/products/:id", async (req, res) => {
   try {
     const id = Number(req.params.id);
     const { stock } = req.body ?? {};
 
     if (!Number.isSafeInteger(id) || id <= 0) {
-      return res.status(400).json({ error: "Invalid product ID" });
+      return res.status(400).json({
+        error: "Invalid product ID",
+      });
     }
 
     if (!Number.isInteger(stock) || stock < 0) {
-      return res.status(400).json({ error: "Invalid stock" });
+      return res.status(400).json({
+        error: "Invalid stock",
+      });
     }
 
     const result = await pool.query(
@@ -90,22 +89,27 @@ app.patch("/products/:id", async (req, res) => {
     );
 
     if (result.rows.length === 0) {
-      return res.status(404).json({ error: "Product not found" });
+      return res.status(404).json({
+        error: "Product not found",
+      });
     }
 
     res.json(result.rows[0]);
   } catch (error) {
-    console.error(error);
+    console.error("Failed to update product:", error);
     res.status(500).json({ error: "Database error" });
   }
 });
 
+// Delete a product
 app.delete("/products/:id", async (req, res) => {
   try {
     const id = Number(req.params.id);
 
     if (!Number.isSafeInteger(id) || id <= 0) {
-      return res.status(400).json({ error: "Invalid product ID" });
+      return res.status(400).json({
+        error: "Invalid product ID",
+      });
     }
 
     const result = await pool.query(
@@ -116,7 +120,9 @@ app.delete("/products/:id", async (req, res) => {
     );
 
     if (result.rows.length === 0) {
-      return res.status(404).json({ error: "Product not found" });
+      return res.status(404).json({
+        error: "Product not found",
+      });
     }
 
     res.json({
@@ -124,37 +130,31 @@ app.delete("/products/:id", async (req, res) => {
       product: result.rows[0],
     });
   } catch (error) {
-    console.error(error);
+    console.error("Failed to delete product:", error);
     res.status(500).json({ error: "Database error" });
   }
 });
 
-// GET — статистика Inventory Manager
+// Retrieve inventory statistics
 app.get("/stats", async (req, res) => {
   try {
-    // Виконуємо SQL-запит до PostgreSQL
     const result = await pool.query(`
       SELECT
         COUNT(*) AS total_products,
-        SUM(stock) AS total_stock,
+        COALESCE(SUM(stock), 0) AS total_stock,
         COALESCE(SUM(price * stock), 0) AS total_value
       FROM products
     `);
 
-    // Повертаємо перший рядок результату як JSON
     res.json(result.rows[0]);
   } catch (error) {
-    // Виводимо помилку в термінал
-    console.error(error);
-
-    // Повертаємо HTTP 500, якщо виникла помилка
+    console.error("Failed to fetch statistics:", error);
     res.status(500).json({
       error: "Failed to load statistics",
     });
   }
 });
 
-// Запуск Express-сервера
-app.listen(4001, () => {
-  console.log("Express server running on http://localhost:4001");
+app.listen(PORT, () => {
+  console.log(`Express server running on http://localhost:${PORT}`);
 });

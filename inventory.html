@@ -3,64 +3,116 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Inventory Manager is a full-stack application for managing products, tracking stock, and viewing inventory statistics."
+    />
     <title>Inventory Manager</title>
   </head>
+
   <body>
-    <h1>Inventory Manager</h1>
+    <main>
+      <h1>Inventory Manager</h1>
 
-    <h2>Inventory Statistics</h2>
+      <!-- Inventory statistics -->
+      <section aria-labelledby="statisticsHeading">
+        <h2 id="statisticsHeading">Inventory Statistics</h2>
 
-    <button id="loadStatsBtn">Load Statistics</button>
+        <button type="button" id="loadStatsBtn">Load Statistics</button>
 
-    <p>Total Products: <span id="totalProducts">0</span></p>
-    <p>Total Stock: <span id="totalStock">0</span></p>
-    <p>Total Value: $<span id="totalValue">0.00</span></p>
+        <p>
+          Total Products:
+          <span id="totalProducts">0</span>
+        </p>
 
-    <h2>Products</h2>
+        <p>
+          Total Stock:
+          <span id="totalStock">0</span>
+        </p>
 
-    <label for="searchInput">Search products:</label>
-    <input type="text" id="searchInput" placeholder="Search by name..." />
+        <p>Total Value: $<span id="totalValue">0.00</span></p>
+      </section>
 
-    <button id="loadProductsBtn">Load Products</button>
-    <p id="loadingMessage" hidden>Loading products...</p>
+      <!-- Product list and filters -->
+      <section aria-labelledby="productsHeading">
+        <h2 id="productsHeading">Products</h2>
 
-    <ul id="inventoryList"></ul>
+        <div>
+          <label for="searchInput">Search products</label>
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="Search by name..."
+          />
+        </div>
 
-    <label for="categoryFilter">Category:</label>
-    <select id="categoryFilter">
-      <option value="all">All categories</option>
-      <option value="Computers">Computers</option>
-      <option value="Accessories">Accessories</option>
-      <option value="Other">Other</option>
-    </select>
+        <div>
+          <label for="categoryFilter">Category</label>
+          <select id="categoryFilter">
+            <option value="all">All categories</option>
+            <option value="Computers">Computers</option>
+            <option value="Accessories">Accessories</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
 
-    <h2>Add Product</h2>
+        <button type="button" id="loadProductsBtn">Load Products</button>
 
-    <form id="addProductForm">
-      <input id="productName" type="text" placeholder="Product name" required />
+        <p id="loadingMessage" role="status" hidden>Loading products...</p>
 
-      <input
-        id="productPrice"
-        type="number"
-        step="0.01"
-        min="0.01"
-        placeholder="Price"
-        required
-      />
+        <ul id="inventoryList"></ul>
+      </section>
 
-      <input
-        id="productStock"
-        type="number"
-        step="1"
-        min="0"
-        placeholder="Stock"
-        required
-      />
+      <!-- Add a new product -->
+      <section aria-labelledby="addProductHeading">
+        <h2 id="addProductHeading">Add Product</h2>
 
-      <button type="submit">Add Product</button>
-    </form>
+        <form id="addProductForm">
+          <div>
+            <label for="productName">Product name</label>
+            <input
+              id="productName"
+              name="name"
+              type="text"
+              maxlength="100"
+              placeholder="Enter product name"
+              required
+            />
+          </div>
 
-    <p id="message"></p>
+          <div>
+            <label for="productPrice">Price ($)</label>
+            <input
+              id="productPrice"
+              name="price"
+              type="number"
+              min="0.01"
+              step="0.01"
+              placeholder="Enter price"
+              required
+            />
+          </div>
+
+          <div>
+            <label for="productStock">Stock quantity</label>
+            <input
+              id="productStock"
+              name="stock"
+              type="number"
+              min="0"
+              step="1"
+              placeholder="Enter stock quantity"
+              required
+            />
+          </div>
+
+          <button type="submit">Add Product</button>
+        </form>
+      </section>
+
+      <!-- Application feedback -->
+      <p id="message" role="status" aria-live="polite"></p>
+    </main>
 
     <script src="inventory.js"></script>
   </body>

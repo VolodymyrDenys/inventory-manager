@@ -1,16 +1,24 @@
 {
-  "name": "practice",
+  "name": "inventory-manager",
   "version": "1.0.0",
-  "description": "",
-  "main": "app.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node server.js"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "description": "A full-stack inventory management application built with JavaScript, Node.js, Express, and PostgreSQL.",
+  "main": "express-server.js",
   "type": "module",
+  "scripts": {
+    "start": "node express-server.js",
+    "dev": "node --watch express-server.js"
+  },
+  "keywords": [
+    "inventory",
+    "full-stack",
+    "javascript",
+    "nodejs",
+    "express",
+    "postgresql",
+    "crud"
+  ],
+  "author": "Volodymyr Denys",
+  "license": "ISC",
   "dependencies": {
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",

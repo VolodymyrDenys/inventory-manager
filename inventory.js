@@ -1,288 +1,264 @@
-/* ==========================================
-   1. ОТРИМУЄМО HTML-ЕЛЕМЕНТИ
-========================================== */
+const BASE_URL = "http://localhost:4001";
+const API_URL = `${BASE_URL}/products`;
+const STATS_URL = `${BASE_URL}/stats`;
 
-// Кнопка завантаження товарів
 const loadBtn = document.querySelector("#loadProductsBtn");
-
-// Список товарів
 const productList = document.querySelector("#inventoryList");
-
-// Форма додавання товару
 const addProductForm = document.querySelector("#addProductForm");
 
-// Поля форми
 const productName = document.querySelector("#productName");
 const productPrice = document.querySelector("#productPrice");
 const productStock = document.querySelector("#productStock");
 
-// Повідомлення про успіх або помилки
+const searchInput = document.querySelector("#searchInput");
+const categoryFilter = document.querySelector("#categoryFilter");
+const loadingMessage = document.querySelector("#loadingMessage");
 const message = document.querySelector("#message");
 
-// Пошук товарів
-const searchInput = document.querySelector("#searchInput");
-
-// Повідомлення під час завантаження
-const loadingMessage = document.querySelector("#loadingMessage");
-
-// Фільтр категорій
-const categoryFilter = document.querySelector("#categoryFilter");
-
-// Елементи статистики
 const loadStatsBtn = document.querySelector("#loadStatsBtn");
 const totalProducts = document.querySelector("#totalProducts");
 const totalStock = document.querySelector("#totalStock");
 const totalValue = document.querySelector("#totalValue");
 
-/* ==========================================
-   2. НАЛАШТУВАННЯ ТА ЗМІННІ
-========================================== */
-
-// Базова адреса Express API
-const BASE_URL = "http://localhost:4001";
-
-// Адреси API для товарів і статистики
-const API_URL = `${BASE_URL}/products`;
-const STATS_URL = `${BASE_URL}/stats`;
-
-// Масив товарів, отриманих із PostgreSQL
 let products = [];
 
-/* ==========================================
-   3. ВІДОБРАЖЕННЯ ТОВАРІВ — RENDER
-========================================== */
+// Display application feedback
+function showMessage(text) {
+  message.textContent = text;
+}
 
-// Функція отримує масив товарів і показує їх у HTML
+// Render products and their action buttons
 function renderProducts(items) {
-  // Видаляємо старий список
   productList.innerHTML = "";
 
-  // Якщо товари не знайдені
   if (items.length === 0) {
-    const emptyLi = document.createElement("li");
+    const emptyItem = document.createElement("li");
 
-    if (products.length === 0) {
-      emptyLi.textContent = "No products available. Add your first product!";
-    } else {
-      emptyLi.textContent = "No matching products found.";
-    }
+    emptyItem.textContent =
+      products.length === 0
+        ? "No products available. Add your first product!"
+        : "No matching products found.";
 
-    productList.append(emptyLi);
+    productList.append(emptyItem);
     return;
   }
 
-  // Проходимо по кожному товару
   items.forEach((product) => {
-    // Створюємо елемент списку
-    const newLi = document.createElement("li");
+    const listItem = document.createElement("li");
 
-    // Показуємо дані товару
-    newLi.textContent = `${product.name} — $${product.price} — Stock: ${product.stock} `;
-
-    // ===== DELETE BUTTON =====
-
-    const deleteBtn = document.createElement("button");
-
-    deleteBtn.textContent = "Delete";
-
-    // Передаємо ID товару у функцію видалення
-    deleteBtn.addEventListener("click", () => {
-      deleteProduct(product.id);
-    });
-
-    // ===== EDIT STOCK BUTTON =====
+    const productInfo = document.createElement("span");
+    productInfo.textContent =
+      `${product.name} — $${Number(product.price).toFixed(2)} ` +
+      `— Stock: ${product.stock} `;
 
     const editBtn = document.createElement("button");
-
+    editBtn.type = "button";
     editBtn.textContent = "Edit Stock";
 
-    // Передаємо ID та поточну кількість
     editBtn.addEventListener("click", () => {
       updateProductStock(product.id, product.stock);
     });
 
-    // Додаємо кнопки
-    newLi.append(deleteBtn, editBtn);
+    const deleteBtn = document.createElement("button");
+    deleteBtn.type = "button";
+    deleteBtn.textContent = "Delete";
 
-    // Додаємо товар до HTML
-    productList.append(newLi);
+    deleteBtn.addEventListener("click", () => {
+      deleteProduct(product.id);
+    });
+
+    listItem.append(productInfo, editBtn, deleteBtn);
+    productList.append(listItem);
   });
 }
 
-/* ==========================================
-   4. ПОШУК ТА ФІЛЬТРАЦІЯ
-========================================== */
-
-// Функція фільтрує товари за назвою та категорією
+// Apply search and category filters
 function applyFilters() {
-  // Текст із поля пошуку
   const searchText = searchInput.value.trim().toLowerCase();
-
-  // Вибрана категорія
   const selectedCategory = categoryFilter.value;
 
-  // Фільтруємо масив
   const filteredProducts = products.filter((product) => {
-    // Перевірка назви
     const matchesSearch = product.name.toLowerCase().includes(searchText);
 
-    // Перевірка категорії
     const matchesCategory =
       selectedCategory === "all" || product.category === selectedCategory;
 
-    // Повертаємо тільки товари,
-    // які відповідають обом умовам
     return matchesSearch && matchesCategory;
   });
 
-  // Показуємо результат
   renderProducts(filteredProducts);
 }
 
-/* ==========================================
-   5. GET — ЗАВАНТАЖЕННЯ ТОВАРІВ
-========================================== */
-
+// Fetch products from the API
 async function loadProducts() {
-  // Показуємо повідомлення Loading...
   loadingMessage.hidden = false;
+  loadBtn.disabled = true;
 
   try {
-    // GET-запит до Express
     const response = await fetch(API_URL);
 
-    // Перевірка відповіді
     if (!response.ok) {
-      throw new Error("Failed to load products!");
+      throw new Error("Failed to load products.");
     }
 
-    // Перетворюємо JSON на JavaScript-масив
-    const data = await response.json();
-
-    // Зберігаємо отримані товари
-    products = data;
-
-    // Оновлюємо список із поточними фільтрами
+    products = await response.json();
     applyFilters();
-  } catch (error) {
-    console.error(error);
 
-    message.textContent =
-      "Unable to load products. Check the server connection.";
+    return true;
+  } catch (error) {
+    console.error("Error loading products:", error);
+
+    // Clear stale data if the request fails.
+    products = [];
+    productList.innerHTML = "";
+
+    showMessage("Unable to load products. Check the server connection.");
+
+    return false;
   } finally {
     loadingMessage.hidden = true;
+    loadBtn.disabled = false;
   }
 }
 
-/* ==========================================
-   6. GET — СТАТИСТИКА INVENTORY MANAGER
-========================================== */
-
+// Fetch inventory statistics
 async function loadStats() {
   try {
-    // GET-запит до нового API /stats
     const response = await fetch(STATS_URL);
 
-    // Перевіряємо статус відповіді
     if (!response.ok) {
-      throw new Error("Failed to load statistics!");
+      throw new Error("Failed to load statistics.");
     }
 
-    // Отримуємо JavaScript-об'єкт із JSON
     const data = await response.json();
 
-    // Кількість товарних позицій
     totalProducts.textContent = data.total_products;
-
-    // Загальна кількість одиниць на складі
     totalStock.textContent = data.total_stock ?? 0;
-
-    // Загальна вартість запасів
-    // PostgreSQL NUMERIC може приходити як string
     totalValue.textContent = Number(data.total_value).toFixed(2);
-  } catch (error) {
-    console.error(error);
 
-    message.textContent = "Failed to load statistics!";
+    return true;
+  } catch (error) {
+    console.error("Error loading statistics:", error);
+
+    totalProducts.textContent = "—";
+    totalStock.textContent = "—";
+    totalValue.textContent = "—";
+
+    showMessage("Unable to load inventory statistics.");
+
+    return false;
   }
 }
 
-/* ==========================================
-   7. POST — ДОДАВАННЯ ТОВАРУ
-========================================== */
+// Refresh products and statistics after database changes
+async function refreshInventory() {
+  const productsLoaded = await loadProducts();
+  const statsLoaded = await loadStats();
 
+  return productsLoaded && statsLoaded;
+}
+
+// Create a new product
 async function addProduct(event) {
-  // Забороняємо перезавантаження сторінки
   event.preventDefault();
 
-  // Створюємо об'єкт нового товару
-  const newProduct = {
-    name: productName.value.trim(),
-    price: Number(productPrice.value),
-    stock: Number(productStock.value),
-  };
+  const name = productName.value.trim();
+  const price = Number(productPrice.value);
+  const stock = Number(productStock.value);
 
-  // Перевірка назви товару
-  if (newProduct.name === "") {
-    message.textContent = "Product name cannot be empty!";
+  if (!name || name.length > 100) {
+    showMessage("Product name must contain 1–100 characters.");
     return;
   }
 
-  // Перевірка ціни
-  if (!Number.isFinite(newProduct.price) || newProduct.price <= 0) {
-    message.textContent = "Price must be greater than 0!";
+  if (!Number.isFinite(price) || price <= 0) {
+    showMessage("Price must be greater than 0.");
     return;
   }
 
-  // Перевірка кількості
-  if (!Number.isInteger(newProduct.stock) || newProduct.stock < 0) {
-    message.textContent = "Stock must be a non-negative integer!";
+  if (!Number.isInteger(stock) || stock < 0) {
+    showMessage("Stock must be a non-negative integer.");
     return;
   }
+
+  const newProduct = { name, price, stock };
 
   try {
-    // Надсилаємо POST-запит
     const response = await fetch(API_URL, {
       method: "POST",
-
       headers: {
         "Content-Type": "application/json",
       },
-
-      // Перетворюємо об'єкт на JSON
       body: JSON.stringify(newProduct),
     });
 
-    // Читаємо відповідь сервера
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.error || "Failed to add product!");
+      throw new Error(data.error || "Failed to add product.");
     }
 
-    message.textContent = "Product added successfully!";
-
-    // Очищаємо форму
     addProductForm.reset();
 
-    // Оновлюємо список товарів
-    await loadProducts();
+    const refreshed = await refreshInventory();
 
-    // Оновлюємо статистику
-    await loadStats();
+    if (refreshed) {
+      showMessage("Product added successfully!");
+    }
   } catch (error) {
-    console.error(error);
-
-    message.textContent = error.message;
+    console.error("Error adding product:", error);
+    showMessage(error.message);
   }
 }
 
-/* ==========================================
-   8. DELETE — ВИДАЛЕННЯ ТОВАРУ
-========================================== */
+// Update stock for an existing product
+async function updateProductStock(id, currentStock) {
+  const input = prompt("Enter new stock:", currentStock);
 
+  if (input === null) {
+    return;
+  }
+
+  if (input.trim() === "") {
+    showMessage("Stock cannot be empty.");
+    return;
+  }
+
+  const stock = Number(input);
+
+  if (!Number.isInteger(stock) || stock < 0) {
+    showMessage("Stock must be a non-negative integer.");
+    return;
+  }
+
+  try {
+    const response = await fetch(`${API_URL}/${id}`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ stock }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Failed to update stock.");
+    }
+
+    const refreshed = await refreshInventory();
+
+    if (refreshed) {
+      showMessage("Stock updated successfully!");
+    }
+  } catch (error) {
+    console.error("Error updating stock:", error);
+    showMessage(error.message);
+  }
+}
+
+// Delete a product after user confirmation
 async function deleteProduct(id) {
-  // Питаємо підтвердження
   const confirmed = confirm("Are you sure you want to delete this product?");
 
   if (!confirmed) {
@@ -290,106 +266,43 @@ async function deleteProduct(id) {
   }
 
   try {
-    // DELETE-запит для конкретного ID
     const response = await fetch(`${API_URL}/${id}`, {
       method: "DELETE",
     });
 
     if (!response.ok) {
-      throw new Error("Failed to delete product!");
+      const data = await response.json();
+      throw new Error(data.error || "Failed to delete product.");
     }
 
-    message.textContent = "Product deleted successfully!";
+    const refreshed = await refreshInventory();
 
-    // Оновлюємо товари
-    await loadProducts();
-
-    // Оновлюємо статистику
-    await loadStats();
+    if (refreshed) {
+      showMessage("Product deleted successfully!");
+    }
   } catch (error) {
-    console.error(error);
-
-    message.textContent = error.message;
+    console.error("Error deleting product:", error);
+    showMessage(error.message);
   }
 }
 
-/* ==========================================
-   9. PATCH — ЗМІНА КІЛЬКОСТІ ТОВАРУ
-========================================== */
+// Event listeners
+loadBtn.addEventListener("click", async () => {
+  const loaded = await loadProducts();
 
-async function updateProductStock(id, currentStock) {
-  // Запитуємо нову кількість
-  const input = prompt("Enter new stock:", currentStock);
-
-  // Якщо натиснули Cancel
-  if (input === null) {
-    return;
+  if (loaded) {
+    showMessage("");
   }
+});
 
-  // Перевірка порожнього значення
-  if (input.trim() === "") {
-    message.textContent = "Stock cannot be empty!";
-    return;
+loadStatsBtn.addEventListener("click", async () => {
+  const loaded = await loadStats();
+
+  if (loaded) {
+    showMessage("");
   }
+});
 
-  // Перетворюємо текст на число
-  const stock = Number(input);
-
-  // Перевірка кількості
-  if (!Number.isInteger(stock) || stock < 0) {
-    message.textContent = "Stock must be a non-negative integer!";
-
-    return;
-  }
-
-  try {
-    // PATCH-запит до Express
-    const response = await fetch(`${API_URL}/${id}`, {
-      method: "PATCH",
-
-      headers: {
-        "Content-Type": "application/json",
-      },
-
-      body: JSON.stringify({ stock }),
-    });
-
-    // Читаємо відповідь
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || "Failed to update stock!");
-    }
-
-    message.textContent = "Stock updated successfully!";
-
-    // Оновлюємо товари
-    await loadProducts();
-
-    // Оновлюємо статистику
-    await loadStats();
-  } catch (error) {
-    console.error(error);
-
-    message.textContent = error.message;
-  }
-}
-
-/* ==========================================
-   10. ОБРОБНИКИ ПОДІЙ
-========================================== */
-
-// Натискання Load Products
-loadBtn.addEventListener("click", loadProducts);
-
-// Натискання Load Statistics
-loadStatsBtn.addEventListener("click", loadStats);
-
-// Надсилання форми Add Product
 addProductForm.addEventListener("submit", addProduct);
-
-// Пошук під час введення тексту
 searchInput.addEventListener("input", applyFilters);
-
-// Фільтрація під час вибору категорії
 categoryFilter.addEventListener("change", applyFilters);
