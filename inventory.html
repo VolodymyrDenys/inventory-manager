@@ -8,6 +8,7 @@
       content="Inventory Manager is a full-stack application for managing products, tracking stock, and viewing inventory statistics."
     />
     <title>Inventory Manager</title>
+    <link rel="stylesheet" href="style.css" />
   </head>
 
   <body>
@@ -20,17 +21,22 @@
 
         <button type="button" id="loadStatsBtn">Load Statistics</button>
 
-        <p>
-          Total Products:
-          <span id="totalProducts">0</span>
-        </p>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">Total Products</span>
+            <strong id="totalProducts">0</strong>
+          </div>
 
-        <p>
-          Total Stock:
-          <span id="totalStock">0</span>
-        </p>
+          <div class="stat-card">
+            <span class="stat-label">Total Stock</span>
+            <strong id="totalStock">0</strong>
+          </div>
 
-        <p>Total Value: $<span id="totalValue">0.00</span></p>
+          <div class="stat-card">
+            <span class="stat-label">Total Value</span>
+            <strong>$<span id="totalValue">0.00</span></strong>
+          </div>
+        </div>
       </section>
 
       <!-- Product list and filters -->
