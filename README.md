@@ -4,6 +4,10 @@ A full-stack web application for managing products, tracking inventory, and view
 
 Built with JavaScript, Node.js, Express, and PostgreSQL.
 
+## Screenshot
+
+![Inventory Manager Dashboard](screenshots/dashboard.png)
+
 ## Features
 
 - Create, view, update, and delete products
@@ -53,7 +57,10 @@ inventory-manager/
 ├── db.js
 ├── express-server.js
 ├── inventory.html
-└── inventory.js
+├── inventory.js
+├── style.css
+└── screenshots/
+    └── dashboard.png
 ```
 
 ## API Endpoints
@@ -142,7 +149,7 @@ The statistics are calculated using SQL aggregate functions such as COUNT and SU
 
 ## Future Improvements
 
-- Improved user interface and responsive design
+- Dark mode and advanced dashboard features
 - More advanced product management
 - Automated testing
 
