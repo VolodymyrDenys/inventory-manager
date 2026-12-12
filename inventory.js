@@ -20,7 +20,48 @@ const totalProducts = document.querySelector("#totalProducts");
 const totalStock = document.querySelector("#totalStock");
 const totalValue = document.querySelector("#totalValue");
 
+const themeToggle = document.querySelector("#themeToggle");
+
 let products = [];
+
+// Theme management
+function applyTheme(theme) {
+  const isDark = theme === "dark";
+
+  document.documentElement.dataset.theme = isDark ? "dark" : "light";
+
+  themeToggle.textContent = isDark ? "☀️" : "🌙";
+  themeToggle.setAttribute(
+    "aria-label",
+    isDark ? "Switch to light mode" : "Switch to dark mode",
+  );
+  themeToggle.setAttribute("aria-pressed", String(isDark));
+}
+
+function initializeTheme() {
+  let savedTheme = "light";
+
+  try {
+    savedTheme = localStorage.getItem("inventoryTheme") || "light";
+  } catch (error) {
+    console.warn("Theme preference could not be loaded:", error);
+  }
+
+  applyTheme(savedTheme);
+}
+
+function toggleTheme() {
+  const currentTheme = document.documentElement.dataset.theme;
+  const newTheme = currentTheme === "dark" ? "light" : "dark";
+
+  applyTheme(newTheme);
+
+  try {
+    localStorage.setItem("inventoryTheme", newTheme);
+  } catch (error) {
+    console.warn("Theme preference could not be saved:", error);
+  }
+}
 
 // Display application feedback
 function showMessage(text) {
@@ -287,6 +328,8 @@ async function deleteProduct(id) {
 }
 
 // Event listeners
+themeToggle.addEventListener("click", toggleTheme);
+
 loadBtn.addEventListener("click", async () => {
   const loaded = await loadProducts();
 
@@ -306,3 +349,6 @@ loadStatsBtn.addEventListener("click", async () => {
 addProductForm.addEventListener("submit", addProduct);
 searchInput.addEventListener("input", applyFilters);
 categoryFilter.addEventListener("change", applyFilters);
+
+// Initialize application theme
+initializeTheme();
