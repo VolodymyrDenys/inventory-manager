@@ -4,9 +4,15 @@ A full-stack web application for managing products, tracking inventory, and view
 
 Built with JavaScript, Node.js, Express, and PostgreSQL.
 
-## Screenshot
+## Screenshots
+
+### Light Mode
 
 ![Inventory Manager Dashboard](screenshots/dashboard.png)
+
+### Dark Mode
+
+![Inventory Manager Dark Mode](screenshots/dark-mode.png)
 
 ## Features
 
@@ -15,6 +21,9 @@ Built with JavaScript, Node.js, Express, and PostgreSQL.
 - Filter products by category
 - Update product stock quantities
 - View inventory statistics
+- Switch between light and dark themes
+- Save the selected theme using localStorage
+- Responsive design for desktop and mobile devices
 - Validate product information
 - Handle API errors and loading states
 
@@ -23,8 +32,10 @@ Built with JavaScript, Node.js, Express, and PostgreSQL.
 **Frontend**
 
 - HTML5
+- CSS3
 - Vanilla JavaScript
 - Fetch API
+- localStorage
 
 **Backend**
 
@@ -60,7 +71,8 @@ inventory-manager/
 ├── inventory.js
 ├── style.css
 └── screenshots/
-    └── dashboard.png
+    ├── dashboard.png
+    └── dark-mode.png
 ```
 
 ## API Endpoints
@@ -147,11 +159,21 @@ The application calculates:
 
 The statistics are calculated using SQL aggregate functions such as COUNT and SUM.
 
+## Theme Support
+
+The application supports light and dark themes.
+
+Light mode is enabled by default. Users can switch themes using the toggle button next to the application title.
+
+The selected theme is saved in the browser's localStorage and restored when the page is reloaded.
+
+Theme colors are managed with CSS custom properties for consistent styling across the application.
+
 ## Future Improvements
 
-- Dark mode and advanced dashboard features
 - More advanced product management
 - Automated testing
+- Additional dashboard features
 
 ## Author
 
